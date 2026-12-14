@@ -3,904 +3,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiwi's Aotearoa Quest - 100 Levels</title>
+    <title>Kiwi's Odyssey: 100 Levels of Aotearoa</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background-color: #0d1b1e;
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b131e;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
+            color: white;
         }
-        #game-container {
+        #gameContainer {
             position: relative;
-            width: 900px;
-            height: 540px;
             box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-            border: 4px solid #2e4a3e;
-            border-radius: 12px;
+            border: 3px solid #2e4a3d;
+            border-radius: 8px;
             overflow: hidden;
-            background: #1a2f2b;
         }
         canvas {
             display: block;
-            width: 100%;
-            height: 100%;
+            background: linear-gradient(to bottom, #162436, #2c4c3b);
         }
-        .overlay {
+        #uiLayer {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
+            top: 15px;
+            left: 20px;
+            right: 20px;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: rgba(10, 22, 20, 0.88);
-            backdrop-filter: blur(5px);
-            text-align: center;
-            padding: 40px;
-            transition: opacity 0.3s ease;
-        }
-        .hidden { display: none !important; }
-        h1 {
-            font-size: 48px;
-            color: #a3e635;
-            text-shadow: 0 4px 10px rgba(0,0,0,0.6);
-            margin-bottom: 10px;
-            letter-spacing: 2px;
-        }
-        h2 { font-size: 32px; color: #fde047; margin-bottom: 15px; }
-        p { font-size: 18px; color: #d1fae5; max-width: 650px; line-height: 1.6; margin-bottom: 25px; }
-        .btn {
-            background: linear-gradient(180deg, #65a30d 0%, #3f6212 100%);
-            color: white;
-            border: 2px solid #bef264;
-            padding: 14px 36px;
+            justify-content: space-between;
+            pointer-events: none;
             font-size: 20px;
             font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            margin: 8px;
-            transition: transform 0.1s, box-shadow 0.2s;
-            box-shadow: 0 4px 15px rgba(101, 163, 13, 0.4);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
         }
-        .btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(163, 230, 53, 0.6); }
-        .btn:active { transform: scale(0.98); }
-        .btn-secondary {
-            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-            border-color: #94a3b8;
-            box-shadow: none;
+        #cutsceneOverlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.75));
+            border-top: 2px solid #57a773;
+            padding: 25px 40px;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
         }
-        #level-grid {
-            display: grid;
-            grid-template-columns: repeat(10, 1fr);
-            gap: 6px;
-            max-height: 300px;
-            overflow-y: auto;
-            padding: 10px;
-            background: rgba(0,0,0,0.4);
-            border-radius: 8px;
-            margin-bottom: 20px;
-            width: 100%;
-        }
-        .lvl-btn {
-            padding: 8px 4px;
-            background: #2e4a3e;
-            border: 1px solid #4d7c68;
-            color: white;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 13px;
+        #speakerName {
+            color: #6ee7b7;
+            font-size: 18px;
             font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-        .lvl-btn.boss { background: #7f1d1d; border-color: #f87171; }
-        .lvl-btn.locked { background: #1e293b; border-color: #334155; color: #64748b; cursor: not-allowed; }
-        .lvl-btn:not(.locked):hover { background: #65a30d; }
-        
-        /* Cutscene Styling */
-        #cutscene-box {
-            border: 2px solid #fde047;
-            background: linear-gradient(180deg, rgba(20,35,30,0.95) 0%, rgba(10,18,15,0.98) 100%);
-            padding: 30px;
-            border-radius: 12px;
-            max-width: 720px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        #dialogueText {
+            font-size: 20px;
+            line-height: 1.4;
+            color: #f3f4f6;
         }
-        #cutscene-art {
-            font-size: 64px;
-            margin-bottom: 15px;
-            animation: float 2s ease-in-out infinite;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        .controls-hint {
-            margin-top: 20px;
+        #continuePrompt {
+            align-self: flex-end;
             font-size: 14px;
-            color: #94a3b8;
+            color: #9ca3af;
+            animation: blink 1.2s infinite;
         }
+        @keyframes blink { 50% { opacity: 0.3; } }
     </style>
 </head>
 <body>
 
-<div id="game-container">
-    <canvas id="gameCanvas" width="900" height="540"></canvas>
-
-    <!-- MAIN MENU -->
-    <div id="main-menu" class="overlay">
-        <h1>🥝 KIWI'S QUEST</h1>
-        <p>Journey through 100 treacherous levels of the ancient forest to rescue the Golden Fern Seeds from the Shadow Predators!</p>
-        <div>
-            <button class="btn" onclick="startGame(unlockedLevel)">Play (Level <span id="menu-current-lvl">1</span>)</button>
-            <button class="btn btn-secondary" onclick="showLevelSelect()">Select Level (1-100)</button>
-        </div>
-        <div class="controls-hint">
-            Controls: <b>A / D</b> or <b>Left / Right</b> to Run &bull; <b>W / Up</b> to Jump &bull; <b>Space / Z</b> to Peck Dash Attack
-        </div>
+<div id="gameContainer">
+    <canvas id="gameCanvas" width="1000" height="600"></canvas>
+    <div id="uiLayer">
+        <div id="levelDisplay">Level: 1 / 100</div>
+        <div id="healthDisplay">Hearts: ❤️❤️❤️</div>
+        <div id="scoreDisplay">Golden Berries: 0</div>
     </div>
-
-    <!-- LEVEL SELECT MENU -->
-    <div id="level-select-menu" class="overlay hidden">
-        <h2>Select Stage (Bosses every 10 Levels)</h2>
-        <div id="level-grid"></div>
-        <button class="btn btn-secondary" onclick="showMainMenu()">Back to Menu</button>
-    </div>
-
-    <!-- CUTSCENE OVERLAY -->
-    <div id="cutscene-overlay" class="overlay hidden">
-        <div id="cutscene-box">
-            <div id="cutscene-art">🥝✨</div>
-            <h2 id="cutscene-title">Chapter 1</h2>
-            <p id="cutscene-text">The forest grows dark...</p>
-            <button class="btn" id="cutscene-btn" onclick="advanceCutscene()">Continue ➔</button>
-        </div>
-    </div>
-
-    <!-- GAME OVER OVERLAY -->
-    <div id="gameover-overlay" class="overlay hidden">
-        <h1 style="color: #f87171;">Defeated!</h1>
-        <p id="gameover-msg">The forest predators overwhelmed Kiwi.</p>
-        <div>
-            <button class="btn" onclick="retryLevel()">Try Again</button>
-            <button class="btn btn-secondary" onclick="showMainMenu()">Main Menu</button>
-        </div>
+    <div id="cutsceneOverlay">
+        <div id="speakerName">Elder Ruru (Morepork Owl)</div>
+        <div id="dialogueText">The Great Silver Fern has lost its light. Journey across 100 valleys, young Kiwi!</div>
+        <div id="continuePrompt">Press [SPACE] or [ENTER] to continue...</div>
     </div>
 </div>
 
 <script>
-/**
- * KIWI'S QUEST - 100 LEVELS STORY PLATFORMER
- */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+// UI Elements
+const levelDisplay = document.getElementById('levelDisplay');
+const healthDisplay = document.getElementById('healthDisplay');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const cutsceneOverlay = document.getElementById('cutsceneOverlay');
+const speakerName = document.getElementById('speakerName');
+const dialogueText = document.getElementById('dialogueText');
+
 // Game State
-let gameState = 'MENU'; // MENU, CUTSCENE, PLAYING, GAMEOVER
 let currentLevel = 1;
-let unlockedLevel = parseInt(localStorage.getItem('kiwi_unlocked') || '1');
-let particles = [];
-let floatingTexts = [];
+const maxLevels = 100;
+let berriesCollected = 0;
+let gameState = 'CUTSCENE'; // 'PLAYING', 'CUTSCENE', 'GAMEOVER', 'VICTORY'
 let cameraX = 0;
-let levelWidth = 2000;
-let shakeTime = 0;
+let frameCount = 0;
+
+// Cutscene Queue
+let cutsceneQueue = [];
+let currentCutsceneCallback = null;
 
 // Input Handling
 const keys = {};
 window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (gameState === 'PLAYING' && (e.code === 'Space' || e.code === 'KeyZ')) {
-        player.attack();
-    }
     if (gameState === 'CUTSCENE' && (e.code === 'Space' || e.code === 'Enter')) {
         advanceCutscene();
+    } else if (gameState === 'GAMEOVER' && e.code === 'KeyR') {
+        initLevel(currentLevel);
     }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 
-// Cutscene Queue System
-let cutsceneQueue = [];
-let cutsceneCallback = null;
+// Player (Kiwi Bird)
+const player = {
+    x: 100, y: 300, width: 42, height: 36,
+    vx: 0, vy: 0, speed: 5.5, jumpPower: -13,
+    grounded: false, jumps: 0, maxJumps: 2,
+    hp: 3, maxHp: 3, invulnerable: 0, facing: 1
+};
 
-function triggerCutscenes(scenes, callback) {
-    gameState = 'CUTSCENE';
-    cutsceneQueue = [...scenes];
-    cutsceneCallback = callback;
-    document.getElementById('cutscene-overlay').classList.remove('hidden');
-    renderNextCutscene();
+// Level Entities
+let platforms = [];
+let enemies = [];
+let berries = [];
+let boss = null;
+let goalPortal = { x: 0, y: 0, width: 60, height: 80 };
+
+// Story Generator for Cutscenes
+function getCutsceneScript(level, type) {
+    const isBossLevel = level % 10 === 0;
+    if (type === 'START') {
+        if (level === 1) {
+            return [
+                { speaker: "Elder Ruru (Wise Owl)", text: "Darkness creeps across Aotearoa. The invasive Stoats and Possums have stolen the Starlight Berries." },
+                { speaker: "Pip the Kiwi", text: "I may not have wings to fly, Elder, but my legs are strong! I will cross all 100 valleys." },
+                { speaker: "Elder Ruru", text: "Use [A/D] or [Arrows] to run, [SPACE] to double-jump, and stomp on enemies from above!" }
+            ];
+        } else if (isBossLevel) {
+            return [
+                { speaker: "Shadow of the Sky", text: `SCREEECH! You have reached Valley ${level}, little flightless bird!` },
+                { speaker: "Pip the Kiwi", text: "A Giant Haast's Eagle! I must dodge its dives and strike its head when it lands!" }
+            ];
+        } else {
+            return [
+                { speaker: "Pip the Kiwi", text: `Valley ${level} awaits. The terrain gets steeper and the shadows grow thicker...` }
+            ];
+        }
+    } else if (type === 'END') {
+        if (level === 100) {
+            return [
+                { speaker: "Elder Ruru", text: "Incredible! You have conquered all 100 valleys and restored the Great Silver Fern!" },
+                { speaker: "Pip the Kiwi", text: "Aotearoa shines bright once more. Peace has returned to the forest!" }
+            ];
+        } else if (isBossLevel) {
+            return [
+                { speaker: "Giant Eagle", text: "Impossible! Defeated by a ground-dweller... I retreat to the high peaks!" },
+                { speaker: "Pip the Kiwi", text: `That's ${level / 10} Guardians defeated! Onward to the next region!` }
+            ];
+        } else {
+            const quotes = [
+                "The forest breathes easier here. Another valley cleansed!",
+                "Look at those stars shining through the canopy now.",
+                "One step closer to the heart of the mountain!",
+                "My legs are tired, but my spirit is unbreakable!"
+            ];
+            return [
+                { speaker: "Pip the Kiwi", text: quotes[level % quotes.length] }
+            ];
+        }
+    }
 }
 
-function renderNextCutscene() {
-    if (cutsceneQueue.length === 0) {
-        document.getElementById('cutscene-overlay').classList.add('hidden');
-        if (cutsceneCallback) cutsceneCallback();
-        return;
-    }
-    const scene = cutsceneQueue.shift();
-    document.getElementById('cutscene-art').innerText = scene.art;
-    document.getElementById('cutscene-title').innerText = scene.title;
-    document.getElementById('cutscene-text').innerText = scene.text;
+function triggerCutscene(script, onComplete) {
+    gameState = 'CUTSCENE';
+    cutsceneQueue = [...script];
+    currentCutsceneCallback = onComplete;
+    cutsceneOverlay.style.display = 'flex';
+    advanceCutscene();
 }
 
 function advanceCutscene() {
-    renderNextCutscene();
+    if (cutsceneQueue.length === 0) {
+        cutsceneOverlay.style.display = 'none';
+        gameState = 'PLAYING';
+        if (currentCutsceneCallback) currentCutsceneCallback();
+        return;
+    }
+    const line = cutsceneQueue.shift();
+    speakerName.textContent = line.speaker;
+    dialogueText.textContent = line.text;
 }
 
-// Entities
-class Player {
-    constructor() {
-        this.reset();
-    }
-    reset() {
-        this.x = 80;
-        this.y = 300;
-        this.w = 38;
-        this.h = 34;
-        this.vx = 0;
-        this.vy = 0;
-        this.speed = 5;
-        this.jumpPower = -12.5;
-        this.grounded = false;
-        this.facing = 1;
-        this.hp = 100;
-        this.maxHp = 100;
-        this.attackTimer = 0;
-        this.attackCooldown = 0;
-        this.invuln = 0;
-        this.walkCycle = 0;
-    }
-    attack() {
-        if (this.attackCooldown <= 0) {
-            this.attackTimer = 14;
-            this.attackCooldown = 28;
-            this.vx = this.facing * 12; // Dash burst
-            spawnParticles(this.x + this.w/2, this.y + this.h/2, '#bef264', 8);
-        }
-    }
-    update(platforms, enemies, boss) {
-        // Movement
-        if (this.attackTimer <= 0) {
-            if (keys['ArrowLeft'] || keys['KeyA']) {
-                this.vx = -this.speed;
-                this.facing = -1;
-                this.walkCycle += 0.25;
-            } else if (keys['ArrowRight'] || keys['KeyD']) {
-                this.vx = this.speed;
-                this.facing = 1;
-                this.walkCycle += 0.25;
-            } else {
-                this.vx *= 0.75;
-                this.walkCycle = 0;
+// Procedural Level Builder (Scales difficulty 1 -> 100)
+function initLevel(lvl) {
+    platforms = [];
+    enemies = [];
+    berries = [];
+    boss = null;
+    cameraX = 0;
+
+    player.x = 80;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    player.hp = player.maxHp;
+    player.invulnerable = 0;
+
+    // Difficulty Scaling Math
+    const difficulty = lvl / maxLevels; // 0.01 to 1.0
+    const isBossLevel = lvl % 10 === 0;
+    const levelLength = isBossLevel ? 1400 : 2200 + (lvl * 35);
+
+    // Starting Safe Ground
+    platforms.push({ x: 0, y: 500, width: 450, height: 120, type: 'ground' });
+
+    if (isBossLevel) {
+        // Boss Arena Layout
+        platforms.push({ x: 450, y: 500, width: 1000, height: 120, type: 'ground' });
+        platforms.push({ x: 600, y: 370, width: 180, height: 20, type: 'wood' });
+        platforms.push({ x: 950, y: 370, width: 180, height: 20, type: 'wood' });
+        platforms.push({ x: 775, y: 260, width: 180, height: 20, type: 'wood' });
+
+        // Spawn Boss
+        boss = {
+            x: 1100, y: 180, width: 95, height: 75,
+            vx: -3 - (difficulty * 4), vy: 0,
+            hp: 5 + Math.floor(lvl / 10) * 2,
+            maxHp: 5 + Math.floor(lvl / 10) * 2,
+            state: 'PATROL', timer: 0, hitFlash: 0
+        };
+        goalPortal = { x: 1320, y: 420, width: 60, height: 80, active: false };
+    } else {
+        // Standard Platforming Level
+        let currentX = 450;
+        let currentY = 500;
+
+        while (currentX < levelLength) {
+            const gap = 90 + Math.random() * (90 + difficulty * 90);
+            const platWidth = Math.max(110, 280 - (difficulty * 140) + Math.random() * 100);
+            const heightChange = (Math.random() - 0.5) * (140 + difficulty * 80);
+            currentY = Math.max(240, Math.min(520, currentY + heightChange));
+            currentX += gap;
+
+            platforms.push({ x: currentX, y: currentY, width: platWidth, height: 600 - currentY, type: 'ground' });
+
+            // Add Floating Bonus Platform
+            if (Math.random() < 0.45) {
+                platforms.push({
+                    x: currentX + 30, y: currentY - 120,
+                    width: 110, height: 18, type: 'wood'
+                });
+                berries.push({ x: currentX + 75, y: currentY - 155, collected: false });
             }
-        }
 
-        // Jump
-        if ((keys['ArrowUp'] || keys['KeyW']) && this.grounded) {
-            this.vy = this.jumpPower;
-            this.grounded = false;
-            spawnParticles(this.x + this.w/2, this.y + this.h, '#d1fae5', 6);
-        }
-
-        // Gravity
-        this.vy += 0.58;
-        this.x += this.vx;
-        this.y += this.vy;
-
-        // Bounds
-        if (this.x < 0) this.x = 0;
-        if (this.x > levelWidth - this.w) this.x = levelWidth - this.w;
-
-        // Platform Collisions
-        this.grounded = false;
-        for (let p of platforms) {
-            if (this.x + this.w > p.x && this.x < p.x + p.w &&
-                this.y + this.h >= p.y && this.y + this.h <= p.y + p.h + 15 &&
-                this.vy >= 0) {
-Use code with caution.
-this.y = p.y - this.h;
-this.vy = 0;
-this.grounded = true;
-}
-}
-// Pitfall
-if (this.y > canvas.height + 50) {
-this.takeDamage(100);
-}
-// Timers
-if (this.attackTimer > 0) this.attackTimer--;
-if (this.attackCooldown > 0) this.attackCooldown--;
-if (this.invuln > 0) this.invuln--;
-// Combat Checks
-const hitbox = this.getAttackBox();
-enemies.forEach(e => {
-if (!e.dead) {
-if (this.attackTimer > 0 && rectIntersect(hitbox, e)) {
-e.takeDamage(35);
-this.vx = -this.facing * 4;
-this.attackTimer = 0;
-} else if (rectIntersect(this, e)) {
-// Stomp check
-if (this.vy > 0 && this.y + this.h - this.vy <= e.y + 12) {
-e.takeDamage(50);
-this.vy = -10;
-} else {
-this.takeDamage(e.damage);
-}
-}
-}
-});
-if (boss && !boss.dead) {
-if (this.attackTimer > 0 && rectIntersect(hitbox, boss)) {
-boss.takeDamage(25);
-this.vx = -this.facing * 6;
-this.attackTimer = 0;
-} else if (rectIntersect(this, boss)) {
-if (this.vy > 0 && this.y + this.h - this.vy <= boss.y + 20) {
-boss.takeDamage(30);
-this.vy = -11;
-} else {
-this.takeDamage(boss.damage);
-}
-}
-}
-}
-getAttackBox() {
-return {
-x: this.facing === 1 ? this.x + this.w - 5 : this.x - 32,
-y: this.y + 4,
-w: 36,
-h: this.h - 8
-};
-}
-takeDamage(amt) {
-if (this.invuln > 0) return;
-this.hp -= amt;
-this.invuln = 45;
-shakeTime = 10;
-spawnParticles(this.x + this.w/2, this.y + this.h/2, '#ef4444', 12);
-addFloatingText(-${amt}, this.x, this.y - 10, '#f87171');
-if (this.hp <= 0) {
-this.hp = 0;
-triggerGameOver();
-}
-}
-draw(ctx) {
-if (this.invuln > 0 && Math.floor(this.invuln / 4) % 2 === 0) return;
-ctx.save();
-ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
-if (this.facing === -1) ctx.scale(-1, 1);
-// Legs animation
-const legOffset = Math.sin(this.walkCycle) * 5;
-ctx.strokeStyle = '#d97706';
-ctx.lineWidth = 3;
-ctx.beginPath();
-ctx.moveTo(-4, 10); ctx.lineTo(-4 + legOffset, 17);
-ctx.moveTo(4, 10); ctx.lineTo(4 - legOffset, 17);
-ctx.stroke();
-// Round Kiwi Body (Feathered Brown)
-ctx.fillStyle = '#78350f';
-ctx.beginPath();
-ctx.ellipse(-2, 2, 16, 14, 0, 0, Math.PI * 2);
-ctx.fill();
-ctx.strokeStyle = '#451a03';
-ctx.lineWidth = 2;
-ctx.stroke();
-// Kiwi Head
-ctx.fillStyle = '#92400e';
-ctx.beginPath();
-ctx.arc(10, -4, 9, 0, Math.PI * 2);
-ctx.fill();
-// Long Iconic Beak
-ctx.fillStyle = '#fde68a';
-ctx.beginPath();
-ctx.moveTo(17, -5);
-ctx.lineTo(36, -1);
-ctx.lineTo(17, 1);
-ctx.closePath();
-ctx.fill();
-// Eye
-ctx.fillStyle = '#000';
-ctx.beginPath();
-ctx.arc(12, -6, 2.2, 0, Math.PI * 2);
-ctx.fill();
-ctx.fillStyle = '#fff';
-ctx.fillRect(12.5, -7, 1, 1);
-// Dash Peck Slash Effect
-if (this.attackTimer > 0) {
-ctx.strokeStyle = '#bef264';
-ctx.lineWidth = 4;
-ctx.beginPath();
-ctx.arc(24, -2, 18, -0.7, 0.7);
-ctx.stroke();
-}
-ctx.restore();
-}
-}
-class Enemy {
-constructor(x, y, patrolDist, speed, hp, damage, type) {
-this.x = x;
-this.y = y;
-this.startX = x;
-this.patrolDist = patrolDist;
-this.w = type === 'possum' ? 42 : 36;
-this.h = type === 'possum' ? 30 : 24;
-this.speed = speed;
-this.dir = 1;
-this.hp = hp;
-this.maxHp = hp;
-this.damage = damage;
-this.type = type; // 'stoat' or 'possum'
-this.dead = false;
-}
-update() {
-if (this.dead) return;
-this.x += this.speed * this.dir;
-if (this.x > this.startX + this.patrolDist) this.dir = -1;
-if (this.x < this.startX) this.dir = 1;
-}
-takeDamage(amt) {
-this.hp -= amt;
-spawnParticles(this.x + this.w/2, this.y + this.h/2, '#fbbf24', 10);
-addFloatingText(-${amt}, this.x, this.y - 10, '#fde047');
-if (this.hp <= 0) {
-this.dead = true;
-spawnParticles(this.x + this.w/2, this.y + this.h/2, '#ef4444', 20);
-}
-}
-draw(ctx) {
-if (this.dead) return;
-ctx.save();
-ctx.translate(this.x + this.w/2, this.y + this.h/2);
-if (this.dir === -1) ctx.scale(-1, 1);
-if (this.type === 'stoat') {
-// Sleek Predator Body
-ctx.fillStyle = '#b45309';
-ctx.beginPath();
-ctx.roundRect(-18, -8, 36, 16, 8);
-ctx.fill();
-// White belly
-ctx.fillStyle = '#fef3c7';
-ctx.fillRect(-12, 2, 24, 6);
-// Glowing Red Eyes
-ctx.fillStyle = '#ef4444';
-ctx.beginPath();
-ctx.arc(12, -3, 2.5, 0, Math.PI * 2);
-ctx.fill();
-} else {
-// Armored Possum
-ctx.fillStyle = '#475569';
-ctx.beginPath();
-ctx.ellipse(0, 0, 21, 15, 0, 0, Math.PI * 2);
-ctx.fill();
-// Spikes
-ctx.fillStyle = '#94a3b8';
-ctx.beginPath();
-ctx.moveTo(-10, -14); ctx.lineTo(-5, -22); ctx.lineTo(0, -14);
-ctx.moveTo(0, -14); ctx.lineTo(5, -22); ctx.lineTo(10, -14);
-ctx.fill();
-// Red Eyes
-ctx.fillStyle = '#ef4444';
-ctx.beginPath();
-ctx.arc(14, -4, 3, 0, Math.PI * 2);
-ctx.fill();
-}
-ctx.restore();
-// HP Bar
-if (this.hp < this.maxHp) {
-ctx.fillStyle = '#000';
-ctx.fillRect(this.x, this.y - 10, this.w, 5);
-ctx.fillStyle = '#ef4444';
-ctx.fillRect(this.x, this.y - 10, this.w * (this.hp / this.maxHp), 5);
-}
-}
-}
-class Boss {
-constructor(x, y, level) {
-this.x = x;
-this.y = y;
-this.w = 95;
-this.h = 85;
-this.level = level;
-this.maxHp = 180 + level * 15;
-this.hp = this.maxHp;
-this.damage = 20 + Math.floor(level / 5);
-this.vx = -2.5;
-this.vy = 0;
-this.dead = false;
-this.actionTimer = 0;
-this.name = level % 20 === 0 ? "SHADOW HAAST EAGLE" : "ANCIENT POSSUM KING";
-}
-update(player, platforms) {
-if (this.dead) return;
-this.actionTimer++;
-// Chase & Jump AI
-if (this.actionTimer % 90 === 0) {
-this.vy = -12;
-this.vx = player.x < this.x ? -4.5 : 4.5;
-} else if (this.actionTimer % 45 === 0) {
-this.vx = player.x < this.x ? -2.8 : 2.8;
-}
-this.vy += 0.5;
-this.x += this.vx;
-this.y += this.vy;
-// Keep inside boss arena
-const arenaLeft = levelWidth - 820;
-const arenaRight = levelWidth - this.w - 40;
-if (this.x < arenaLeft) { this.x = arenaLeft; this.vx *= -1; }
-if (this.x > arenaRight) { this.x = arenaRight; this.vx *= -1; }
-for (let p of platforms) {
-if (this.x + this.w > p.x && this.x < p.x + p.w &&
-this.y + this.h >= p.y && this.y + this.h <= p.y + p.h + 20 &&
-this.vy >= 0) {
-this.y = p.y - this.h;
-this.vy = 0;
-}
-}
-}
-takeDamage(amt) {
-this.hp -= amt;
-shakeTime = 8;
-spawnParticles(this.x + this.w/2, this.y + this.h/2, '#f97316', 15);
-addFloatingText(-${amt}, this.x + this.w/2, this.y, '#fb923c');
-if (this.hp <= 0) {
-this.hp = 0;
-this.dead = true;
-shakeTime = 25;
-spawnParticles(this.x + this.w/2, this.y + this.h/2, '#fde047', 50);
-}
-}
-draw(ctx) {
-if (this.dead) return;
-ctx.save();
-ctx.translate(this.x + this.w/2, this.y + this.h/2);
-if (this.vx > 0) ctx.scale(-1, 1);
-// Aura
-ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
-ctx.beginPath();
-ctx.arc(0, 0, 58 + Math.sin(this.actionTimer * 0.1) * 5, 0, Math.PI * 2);
-ctx.fill();
-// Boss Body
-ctx.fillStyle = '#1e1b4b';
-ctx.beginPath();
-ctx.roundRect(-45, -40, 90, 80, 20);
-ctx.fill();
-ctx.strokeStyle = '#ef4444';
-ctx.lineWidth = 3;
-ctx.stroke();
-// Crown / Horns
-ctx.fillStyle = '#eab308';
-ctx.beginPath();
-ctx.moveTo(-25, -40); ctx.lineTo(-15, -60); ctx.lineTo(-5, -40);
-ctx.lineTo(5, -62); ctx.lineTo(15, -40); ctx.lineTo(25, -58); ctx.lineTo(30, -40);
-ctx.fill();
-// Glowing Menacing Eyes
-ctx.fillStyle = '#fde047';
-ctx.beginPath();
-ctx.arc(-20, -10, 7, 0, Math.PI * 2);
-ctx.arc(-2, -10, 7, 0, Math.PI * 2);
-ctx.fill();
-ctx.restore();
-}
-}
-// Level Generation (1 to 100)
-let player = new Player();
-let platforms = [];
-let enemies = [];
-let boss = null;
-let goal = { x: 0, y: 0, w: 40, h: 50 };
-let themeColors = { skyTop: '#0f2922', skyBot: '#1e463a', plat: '#3f6212', dirt: '#292524' };
-function buildLevel(lvl) {
-player.reset();
-platforms = [];
-enemies = [];
-boss = null;
-particles = [];
-floatingTexts = [];
-cameraX = 0;
-// Biome shifts every 20 levels
-const biome = Math.floor((lvl - 1) / 20);
-const palettes = [
-{ skyTop: '#062c22', skyBot: '#134e4a', plat: '#65a30d', dirt: '#292524' }, // 1-20: Emerald Bush
-{ skyTop: '#1e1b4b', skyBot: '#312e81', plat: '#38bdf8', dirt: '#1e293b' }, // 21-40: Misty Glowworm Caves
-{ skyTop: '#3b0764', skyBot: '#581c87', plat: '#c084fc', dirt: '#1f2937' }, // 41-60: Twilight Ridge
-{ skyTop: '#450a0a', skyBot: '#7f1d1d', plat: '#f97316', dirt: '#18181b' }, // 61-80: Volcanic Peaks
-{ skyTop: '#09090b', skyBot: '#18181b', plat: '#fde047', dirt: '#27272a' }  // 81-100: Shadow Sanctum
-];
-themeColors = palettes[Math.min(biome, 4)];
-const isBossLevel = (lvl % 10 === 0);
-const difficultyScale = 1 + (lvl * 0.035);
-levelWidth = isBossLevel ? 1400 : 1800 + (lvl * 25);
-// Starting Safe Ground
-platforms.push({ x: 0, y: 440, w: 450, h: 100 });
-let cursorX = 450;
-let lastY = 440;
-if (isBossLevel) {
-// Boss Arena
-platforms.push({ x: 450, y: 440, w: 950, h: 100 });
-platforms.push({ x: 650, y: 310, w: 160, h: 20 });
-platforms.push({ x: 1000, y: 310, w: 160, h: 20 });
-boss = new Boss(1100, 320, lvl);
-goal = { x: 1300, y: 390, w: 40, h: 50 };
-} else {
-// Procedural Platforming + Enemy Scaling
-while (cursorX < levelWidth - 500) {
-const gap = Math.min(180, 75 + Math.random() * (40 + lvl * 0.9));
-const platW = Math.max(110, 280 - (lvl * 1.2) + Math.random() * 100);
-let nextY = lastY + (Math.random() * 160 - 80);
-nextY = Math.max(210, Math.min(450, nextY));
-cursorX += gap;
-platforms.push({ x: cursorX, y: nextY, w: platW, h: 540 - nextY });
-// Spawn Enemies based on level difficulty
-const enemyChance = Math.min(0.85, 0.35 + (lvl * 0.006));
-if (Math.random() < enemyChance && platW > 130) {
-const type = (lvl > 5 && Math.random() > 0.5) ? 'possum' : 'stoat';
-const eHp = Math.round((type === 'possum' ? 60 : 35) * difficultyScale);
-const eSpeed = Math.min(5.5, (1.5 + Math.random() * 1.2) * (1 + lvl * 0.012));
-const eDmg = Math.round(12 * difficultyScale);
-enemies.push(new Enemy(cursorX + 10, nextY - (type === 'possum' ? 30 : 24), platW - 55, eSpeed, eHp, eDmg, type));
-}
-cursorX += platW;
-lastY = nextY;
-}
-// Final Goal Platform
-cursorX += 90;
-platforms.push({ x: cursorX, y: 420, w: 400, h: 120 });
-levelWidth = cursorX + 400;
-goal = { x: cursorX + 260, y: 370, w: 40, h: 50 };
-}
-}
-// Story Cutscene Scripts
-function getIntroCutscene(lvl) {
-if (lvl === 1) {
-return [
-{ art: "🌿🥝🌿", title: "A Peaceful Dawn", text: "Deep in the ancient forest of Aotearoa, Kiwi guarded the sacred Golden Fern Seeds that keep the woodland alive." },
-{ art: "👹🦇💨", title: "The Shadow Invasion", text: "Suddenly, the Shadow Possum King and his Stoat army swept through the canopy, scattering all 100 Golden Seeds across the land!" },
-{ art: "⚔️🥝✨", title: "Kiwi's Vow", text: "Though small and flightless, Kiwi's beak is sharp and courage boundless. The quest to reclaim all 100 seeds begins now!" }
-];
-}
-if (lvl % 10 === 0) {
-return [
-{ art: "⚠️👑👹", title: STAGE ${lvl}: BOSS ENCOUNTER!, text: The ground trembles! A Guardian Boss blocks the path to the ${lvl}th Golden Seed. Use your Peck Dash and stomp attacks to break its armor! }
-];
-}
-return null;
-}
-function getOutroCutscene(lvl) {
-if (lvl === 100) {
-return [
-{ art: "🏆🥝🌟", title: "THE 100TH GOLDEN SEED!", text: "With one final mighty peck, the Shadow King vanishes into mist! All 100 Golden Fern Seeds reunite in a blinding burst of emerald light." },
-{ art: "🌳🌺🎶", title: "Aotearoa Restored", text: "The forest blooms brighter than ever before. Every bird and creature sings the ballad of Kiwi, the greatest hero of the woods. YOU WIN!" }
-];
-}
-if (lvl % 10 === 0) {
-return [
-{ art: "💥👑✨", title: Boss Defeated! (Level ${lvl} Clear), text: The mighty guardian falls! Kiwi reclaims the Sacred Relic Seed. Ahead lies a new region of the forest—and fiercer foes. }
-];
-}
-const storySnippets = [
-"Kiwi tucks the glowing Golden Seed safely into his feathers. The forest path ahead grows steeper...",
-"Another seed rescued! Distant howls echo through the mist—the predators know Kiwi is coming.",
-"With each seed recovered, the ancient trees whisper strength into Kiwi's wings and legs.",
-"Stage complete! Kiwi rests briefly beneath a silver fern before dashing toward the next horizon."
-];
-return [
-{ art: "🌱✨🥝", title: Level ${lvl} Complete!, text: storySnippets[lvl % storySnippets.length] }
-];
-}
-// Particles & Effects
-function spawnParticles(x, y, color, count) {
-for (let i = 0; i < count; i++) {
-particles.push({
-x, y,
-vx: (Math.random() - 0.5) * 8,
-vy: (Math.random() - 0.5) * 8 - 2,
-life: 25 + Math.random() * 15,
-color,
-size: 3 + Math.random() * 4
-});
-}
-}
-function addFloatingText(text, x, y, color) {
-floatingTexts.push({ text, x, y, color, life: 35 });
-}
-function rectIntersect(r1, r2) {
-return !(r2.x > r1.x + r1.w || r2.x + r2.w < r1.x || r2.y > r1.y + r1.h || r2.y + r2.h < r1.y);
-}
-// Main Loop
-function update() {
-if (gameState !== 'PLAYING') return;
-player.update(platforms, enemies, boss);
-enemies.forEach(e => e.update());
-if (boss) boss.update(player, platforms);
-// Camera follow
-cameraX = player.x - canvas.width * 0.35;
-cameraX = Math.max(0, Math.min(levelWidth - canvas.width, cameraX));
-// Particles update
-particles.forEach(p => {
-p.x += p.vx;
-p.y += p.vy;
-p.vy += 0.2;
-p.life--;
-});
-particles = particles.filter(p => p.life > 0);
-floatingTexts.forEach(ft => {
-ft.y -= 1;
-ft.life--;
-});
-floatingTexts = floatingTexts.filter(ft => ft.life > 0);
-if (shakeTime > 0) shakeTime--;
-// Check Level Goal Completion
-const bossCleared = !boss || boss.dead;
-if (bossCleared && rectIntersect(player, goal)) {
-completeLevel();
-}
-}
-function draw() {
-// Background Sky Gradient
-const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-grad.addColorStop(0, themeColors.skyTop);
-grad.addColorStop(1, themeColors.skyBot);
-ctx.fillStyle = grad;
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-// Parallax Distant Mountains / Trees
-ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-for (let i = 0; i < 12; i++) {
-const mx = (i * 260) - (cameraX * 0.25) % 260;
-ctx.beginPath();
-ctx.moveTo(mx - 100, 540);
-ctx.lineTo(mx + 80, 180 + (i % 3) * 40);
-ctx.lineTo(mx + 260, 540);
-ctx.fill();
-}
-ctx.save();
-if (shakeTime > 0) {
-ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
-}
-ctx.translate(-cameraX, 0);
-// Draw Platforms
-for (let p of platforms) {
-ctx.fillStyle = themeColors.dirt;
-ctx.fillRect(p.x, p.y, p.w, p.h);
-// Lush Top Grass/Crystal Layer
-ctx.fillStyle = themeColors.plat;
-ctx.fillRect(p.x, p.y, p.w, 12);
-}
-// Draw Golden Seed Goal
-const bossCleared = !boss || boss.dead;
-ctx.save();
-ctx.translate(goal.x + goal.w / 2, goal.y + goal.h / 2 + Math.sin(Date.now() * 0.005) * 6);
-if (!bossCleared) ctx.globalAlpha = 0.3; // Locked until boss dies
-ctx.fillStyle = '#fde047';
-ctx.shadowColor = '#eab308';
-ctx.shadowBlur = 18;
-ctx.beginPath();
-ctx.ellipse(0, 0, 12, 18, 0, 0, Math.PI * 2);
-ctx.fill();
-ctx.restore();
-// Draw Entities
-enemies.forEach(e => e.draw(ctx));
-if (boss) boss.draw(ctx);
-player.draw(ctx);
-// Draw Particles
-particles.forEach(p => {
-ctx.fillStyle = p.color;
-ctx.fillRect(p.x, p.y, p.size, p.size);
-});
-// Draw Floating Damage Texts
-ctx.font = 'bold 16px sans-serif';
-floatingTexts.forEach(ft => {
-ctx.fillStyle = ft.color;
-ctx.fillText(ft.text, ft.x, ft.y);
-});
-ctx.restore();
-// HUD (Heads Up Display)
-if (gameState === 'PLAYING') {
-drawHUD();
-}
-}
-function drawHUD() {
-// Player Health Bar
-ctx.fillStyle = 'rgba(0,0,0,0.6)';
-ctx.roundRect(20, 20, 220, 26, 6);
-ctx.fill();
-ctx.fillStyle = player.hp > 30 ? '#65a30d' : '#ef4444';
-ctx.roundRect(23, 23, 214 * (player.hp / player.maxHp), 20, 4);
-ctx.fill();
-ctx.fillStyle = '#fff';
-ctx.font = 'bold 14px sans-serif';
-ctx.fillText(KIWI HP: ${player.hp}/${player.maxHp}, 32, 38);
-// Level Indicator
-ctx.fillStyle = 'rgba(0,0,0,0.6)';
-ctx.roundRect(canvas.width - 170, 20, 150, 32, 6);
-ctx.fill();
-ctx.fillStyle = '#fde047';
-ctx.font = 'bold 16px sans-serif';
-ctx.fillText(LEVEL ${currentLevel} / 100, canvas.width - 152, 41);
-// Boss Health Bar if active
-if (boss && !boss.dead) {
-const bw = 460;
-const bx = (canvas.width - bw) / 2;
-ctx.fillStyle = 'rgba(0,0,0,0.75)';
-ctx.fillRect(bx - 4, 65, bw + 8, 26);
-ctx.fillStyle = '#dc2626';
-ctx.fillRect(bx, 69, bw * (boss.hp / boss.maxHp), 18);
-ctx.fillStyle = '#fff';
-ctx.font = 'bold 13px sans-serif';
-ctx.fillText(${boss.name}: ${boss.hp} HP, bx + 12, 82);
-}
-}
-function loop() {
-update();
-draw();
-requestAnimationFrame(loop);
-}
-// Menu & Progression Flow
-function hideAllOverlays() {
-document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
-}
-function showMainMenu() {
-gameState = 'MENU';
-hideAllOverlays();
-document.getElementById('menu-current-lvl').innerText = unlockedLevel;
-document.getElementById('main-menu').classList.remove('hidden');
-}
-function showLevelSelect() {
-hideAllOverlays();
-const grid = document.getElementById('level-grid');
-grid.innerHTML = '';
-for (let i = 1; i <= 100; i++) {
-const btn = document.createElement('button');
-btn.innerText = i % 10 === 0 ? 👑${i} : i;
-btn.className = 'lvl-btn';
-if (i % 10 === 0) btn.classList.add('boss');
-if (i > unlockedLevel) {
-btn.classList.add('locked');
-} else {
-btn.onclick = () => startGame(i);
-}
-grid.appendChild(btn);
-}
-document.getElementById('level-select-menu').classList.remove('hidden');
-}
-function startGame(lvl) {
-currentLevel = lvl;
-hideAllOverlays();
-buildLevel(lvl);
-const introScenes = getIntroCutscene(lvl);
-if (introScenes) {
-triggerCutscenes(introScenes, () => {
-gameState = 'PLAYING';
-});
-} else {
-gameState = 'PLAYING';
-}
-}
-function completeLevel() {
-gameState = 'CUTSCENE';
-if (currentLevel >= unlockedLevel && currentLevel < 100) {
-unlockedLevel = currentLevel + 1;
-localStorage.setItem('kiwi_unlocked', unlockedLevel);
-}
-const outroScenes = getOutroCutscene(currentLevel);
-triggerCutscenes(outroScenes, () => {
-if (currentLevel < 100) {
-startGame(currentLevel + 1);
-} else {
-showMainMenu();
-}
-});
-}
-function triggerGameOver() {
-gameState = 'GAMEOVER';
-hideAllOverlays();
-document.getElementById('gameover-overlay').classList.remove('hidden');
-}
-function retryLevel() {
-startGame(currentLevel);
-}
-// Start Engine
-showMainMenu();
-loop();
+            // Spawn Enemies based on difficulty
+            const enemyChance = 0.35 + (difficulty * 0.55);
+            if (Math.random() < enemyChance && platWidth > 140) {
+                const isStoat = Math.random() < difficulty; // Stoats are faster than Possums
+                enemies.push({
+                    x: currentX + 40,
